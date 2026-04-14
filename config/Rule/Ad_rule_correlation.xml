@@ -1,0 +1,46 @@
+<CorrelationRule>
+<Reference class="sailpoint.object.Rule"  name="Ad_rule_correlation"/>
+import org.apache.log4j.Logger;
+import sailpoint.tools.Util;
+import sailpoint.object.Filter;
+import sailpoint.object.Identity;
+import java.util.Map;
+import java.util.HashMap;
+
+Logger logger =logger.getLogger("log4j.logger.xxxxx");
+logger.info("Enter AD-rule-Correlation");
+Map returnMap= newHashMap();
+
+String firstName = account.getStringAttribute("givenName");
+String lastName = account.getStringAttribute("sn");
+String msDSprincipleName = account.getStringAttribute("msDS-PrincipalName");
+
+//====Correction based of First and last name match====
+if(Util isNotNullOrEmpty(firstName) && Util isNotNullOrEmpty(lastName))
+{
+Filter filter1= Filter.eq("firstName",firstName);
+Filter filter2 = Filter.eq("lastName",lastName);
+filter = Filter.ignoreCase(Filter and(filter1,filter2));
+
+Identity id = context.getUniqueObject(Identity.class, filter);
+if(null != id)
+    {
+    returnMap.put("firstName",firstName);
+     logger.info("Correction done with identity"+id);
+    return returnMap;
+    }
+}
+//========For orphan accounts==================
+else
+    {   
+    Identity orphanAD = context.getObjectByName(Identity.Class,"AD_"+msDSprincipleName);
+    if(null!=orphanAD)
+    {
+      returnMap.put("identity",orphanAD );
+      logger.info("CorrelationRule done with Orphan  Identity ="+orphanAD );
+    }  
+    }
+  //========end==============================
+  logger.info("Exist Ad_rule_correlation");
+  return returnMap;
+</CorrelationRule>
